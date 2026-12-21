@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>Glide</AssemblyName>
+    <RootNamespace>Glide</RootNamespace>
+    <Version>1.0.0</Version>
+    <AssemblyTitle>AI Desktop Agent</AssemblyTitle>
+    <Product>Glide</Product>
+    <Description>AI Desktop Agent</Description>
+    <Authors>Yajat Arora</Authors>
+    <Company>Yajat Arora</Company>
+    <ApplicationIcon>Resources\AppIcon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="System.Speech" Version="8.0.0" />
+    <PackageReference Include="Vortice.Direct2D1" Version="3.6.2" />
+    <PackageReference Include="Vortice.Direct3D11" Version="3.6.2" />
+    <PackageReference Include="Vortice.DirectComposition" Version="3.6.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Resources\skins\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Resource Include="Resources\AppIcon.ico" />
+    <Resource Include="Resources\glide-logo.png" />
+    <Resource Include="Resources\glide-logo.svg" />
+  </ItemGroup>
+</Project>
