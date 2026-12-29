@@ -1,0 +1,135 @@
+name: Release Glide for Windows
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version without the v prefix, for example 1.0.0'
+        required: false
+        type: string
+      tag:
+        description: 'Release tag, for example v1.0.0'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve release version and source commit
+        id: release
+        shell: pwsh
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = "$env:INPUT_VERSION".Trim()
+          $tag = "$env:INPUT_TAG".Trim()
+
+          if ($env:GITHUB_EVENT_NAME -eq 'push') {
+            $tag = $env:GITHUB_REF_NAME
+          }
+
+          if (!$tag -and !$version) {
+            [xml]$project = Get-Content -Raw GLIDE/Glide.Windows.csproj
+            $version = [string]$project.Project.PropertyGroup.Version
+          }
+
+          if (!$tag) {
+            $tag = "v$version"
+          }
+
+          if ($tag -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') {
+            throw "Expected a tag such as v1.0.0, got '$tag'."
+          }
+
+          if ($version -and $tag -cne "v$version") {
+            throw "The version and tag inputs must agree."
+          }
+
+          $version = $tag.Substring(1)
+          if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') {
+            git show-ref --verify --quiet "refs/tags/$tag"
+            if ($LASTEXITCODE -eq 0) {
+              git checkout --detach "refs/tags/$tag"
+              if ($LASTEXITCODE -ne 0) { throw "Could not check out $tag." }
+            } elseif ($LASTEXITCODE -ne 1) {
+              throw "Could not check whether $tag exists."
+            }
+          }
+
+          $commit = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0) { throw "Could not resolve the source commit." }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "commit=$commit" >> $env:GITHUB_OUTPUT
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup -y
+
+      - name: Build installer and portable ZIP
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          powershell -ExecutionPolicy Bypass -File packaging/build-release.ps1 -Version $env:VERSION
+          if ($LASTEXITCODE -ne 0) { throw "Release build script failed." }
+
+      - name: Verify release assets
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $expectedInstaller = "artifacts/Glide-Setup-v$env:VERSION-win-x64.exe"
+          $expectedZip = "artifacts/Glide-$env:TAG-win-x64-portable.zip"
+          $expectedSums = "artifacts/SHA256SUMS.txt"
+
+          foreach ($path in @($expectedInstaller, $expectedZip, $expectedSums)) {
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "Missing expected release artifact: $path"
+            }
+          }
+
+      - name: Create or update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release.outputs.tag }}
+          target_commitish: ${{ steps.release.outputs.commit }}
+          name: Glide ${{ steps.release.outputs.tag }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          body: |
+            ## Download Glide for Windows (x64)
+
+            - **Windows Installer** — Run `Glide-Setup-v${{ steps.release.outputs.version }}-win-x64.exe` to install Glide for your account (no .NET SDK required).
+            - **Portable ZIP** — Extract `Glide-${{ steps.release.outputs.tag }}-win-x64-portable.zip` and run `Glide.exe`.
+            - **SHA256SUMS.txt** — Verify the SHA-256 checksum of either download.
+
+            On first launch, open **Connection**, paste your Gemini API key, and click **Save key**.
+          files: |
+            artifacts/Glide-Setup-v${{ steps.release.outputs.version }}-win-x64.exe
+            artifacts/Glide-${{ steps.release.outputs.tag }}-win-x64-portable.zip
+            artifacts/SHA256SUMS.txt

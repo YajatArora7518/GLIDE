@@ -11,6 +11,23 @@ A native Windows desktop AI companion powered by **Gemini Live**, hardware-accel
 
 ---
 
+## Download
+
+**[Download the latest release for Windows (x64)](https://github.com/YajatArora7518/GLIDE/releases/latest)**
+
+Under **Assets**, choose one of these downloads (no .NET SDK required):
+
+- **Windows Installer (`.exe`)** — Download `Glide-Setup-v*-win-x64.exe` and run it to install Glide.
+- **Portable ZIP (`.zip`)** — Download `Glide-v*-win-x64-portable.zip`, extract the entire folder, and run `Glide.exe`.
+
+Glide supports Windows 10 (build 19041 or newer) and Windows 11.
+
+**Windows SmartScreen** may warn about an unfamiliar app. Check that you downloaded it from the official Glide release page and compare its SHA-256 hash with `SHA256SUMS.txt` before running it.
+
+**First launch** — Get a [Gemini API key from Google AI Studio](https://aistudio.google.com/apikey). Open **Connection** in the Glide dashboard, paste your key, and click **Save key**.
+
+---
+
 ## Key Features
 
 - **14 Desktop Companions:** Switch anytime between **Iron Man**, **Doctor Doom**, **Virat Kohli**, **Lionel Messi**, **Cristiano Ronaldo**, **Doraemon**, **Shinchan**, **RM (BTS)**, **Jin (BTS)**, **Suga (BTS)**, **J-Hope (BTS)**, **Jimin (BTS)**, **V (BTS)**, and **Jungkook (BTS)** — rendered cleanly with transparent backgrounds and 11 state-driven animations (`Idle`, `Connecting`, `Listening`, `Thinking`, `Looking`, `Working`, `Speaking`, `Done`, `Error`, `Reconnecting`, `Cancelled`).

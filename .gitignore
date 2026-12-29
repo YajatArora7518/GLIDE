@@ -31,3 +31,7 @@ Desktop.ini
 .DS_Store
 .vscode/
 .idea/
+
+# Release packaging outputs (published via GitHub Releases)
+artifacts/
+packaging/output/
