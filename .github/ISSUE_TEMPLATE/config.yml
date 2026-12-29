@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Download Latest Release
+    url: https://github.com/YajatArora7518/GLIDE/releases/latest
+    about: Grab the latest Windows installer (.exe) or portable ZIP (.zip).
+  - name: Security Vulnerability Report
+    url: https://github.com/YajatArora7518/GLIDE/security/advisories/new
+    about: Please report security issues privately instead of opening a public issue.
